@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>品牌电商销售预测 Agent · 让补货用数据说话</title>
+    <meta
+      name="description"
+      content="品牌电商销售预测 Agent：面向电商团队的 AI 智能体，融合时序预测、因果推断与大模型推理，输出可执行的销量预测与采购计划。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&family=ZCOOL+KuaiLe&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+    <style>
+      :root {
+        --bg: #fff4d6;
+        --ink: #0b0b0b;
+        --paper: #ffffff;
+        --yellow: #ffd84d;
+        --green: #84e26d;
+        --red: #ff6e5b;
+        --blue: #58c8ff;
+        --pink: #ffb3d1;
+        --mint: #b8f2c9;
+        --orange: #ff9f43;
+        --lime: #d8ff47;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 90% -10%, #ffd84d33 0, transparent 40%),
+          radial-gradient(circle at -5% 80%, #58c8ff30 0, transparent 35%),
+          repeating-linear-gradient(
+            45deg,
+            transparent 0 14px,
+            #0b0b0b0a 14px 15px
+          ),
+          var(--bg);
+        font-family: "Space Grotesk", "PingFang SC", sans-serif;
+        font-weight: 500;
+        line-height: 1.55;
+      }
+
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 28px 20px 80px;
+      }
+
+      /* ========== Nav ========== */
+      nav.topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: 6px 6px 0 var(--ink);
+        padding: 10px 16px;
+        flex-wrap: wrap;
+      }
+
+      nav.topbar .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Archivo Black", sans-serif;
+        font-size: 18px;
+        letter-spacing: 0.02em;
+      }
+
+      nav.topbar .brand .logo {
+        width: 34px;
+        height: 34px;
+        background: var(--yellow);
+        border: 3px solid var(--ink);
+        display: grid;
+        place-items: center;
+        transform: rotate(-6deg);
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+
+      nav.topbar .brand .logo i {
+        font-size: 16px;
+      }
+
+      nav.topbar ul {
+        display: flex;
+        gap: 4px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        flex-wrap: wrap;
+      }
+
+      nav.topbar a {
+        color: var(--ink);
+        text-decoration: none;
+        font-weight: 700;
+        padding: 6px 10px;
+        border: 2px solid transparent;
+        font-size: 14px;
+      }
+
+      nav.topbar a:hover {
+        border-color: var(--ink);
+        background: var(--lime);
+      }
+
+      /* ========== Sticker / tag ========== */
+      .sticker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--yellow);
+        border: 3px solid var(--ink);
+        box-shadow: 5px 5px 0 var(--ink);
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 700;
+        transform: rotate(-3deg);
+        margin: 26px 0 16px;
+      }
+
+      .sticker i {
+        color: var(--ink);
+      }
+
+      /* ========== Hero ========== */
+      .hero {
+        background: var(--paper);
+        border: 4px solid var(--ink);
+        box-shadow: 14px 14px 0 var(--ink);
+        padding: 32px;
+        display: grid;
+        gap: 28px;
+        grid-template-columns: 1.35fr 0.65fr;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "FORECAST · REPLENISH";
+        position: absolute;
+        top: -20px;
+        right: -32px;
+        background: var(--lime);
+        border: 3px solid var(--ink);
+        padding: 6px 40px;
+        transform: rotate(10deg);
+        font-family: "Archivo Black", sans-serif;
+        font-size: 14px;
+        letter-spacing: 0.1em;
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+
+      h1 {
+        margin: 4px 0 14px;
+        font-family: "ZCOOL KuaiLe", cursive;
+        font-size: clamp(38px, 7.2vw, 72px);
+        line-height: 1;
+        letter-spacing: 0.01em;
+      }
+
+      h1 .hl {
+        background: var(--yellow);
+        padding: 0 10px;
+        border: 3px solid var(--ink);
+        box-shadow: 4px 4px 0 var(--ink);
+        display: inline-block;
+        transform: rotate(-1deg);
+      }
+
+      .hero-lead {
+        font-size: 19px;
+        max-width: 60ch;
+        margin: 0 0 20px;
+      }
+
+      .hero-lead strong {
+        background: var(--pink);
+        padding: 0 6px;
+        border: 2px solid var(--ink);
+      }
+
+      .hero-ctas {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 3px solid var(--ink);
+        background: var(--yellow);
+        color: var(--ink);
+        font-weight: 700;
+        padding: 12px 18px;
+        box-shadow: 6px 6px 0 var(--ink);
+        text-decoration: none;
+        font-size: 15px;
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.12s ease;
+      }
+
+      .btn.secondary {
+        background: var(--paper);
+      }
+
+      .btn.dark {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .btn:hover {
+        transform: translate(3px, 3px);
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+
+      .scoreboard {
+        background: var(--blue);
+        border: 3px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--ink);
+        padding: 18px;
+        align-self: start;
+        position: relative;
+      }
+
+      .scoreboard::after {
+        content: "LIVE";
+        position: absolute;
+        top: -14px;
+        left: 14px;
+        background: var(--red);
+        color: var(--paper);
+        border: 2px solid var(--ink);
+        padding: 2px 8px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.15em;
+      }
+
+      .scoreboard h2 {
+        margin: 0 0 12px;
+        font-size: 18px;
+      }
+
+      .score-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 2px dashed var(--ink);
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .score-row:last-child {
+        border-bottom: none;
+      }
+
+      .score-row span:last-child {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      /* ========== Section title ========== */
+      .section {
+        margin-top: 56px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-family: "Archivo Black", sans-serif;
+        font-size: clamp(28px, 4vw, 40px);
+        line-height: 1;
+      }
+
+      .section-head h2 .mark {
+        background: var(--lime);
+        padding: 2px 8px;
+        border: 3px solid var(--ink);
+        box-shadow: 4px 4px 0 var(--ink);
+        display: inline-block;
+        transform: rotate(-1deg);
+      }
+
+      .section-head p {
+        margin: 0;
+        max-width: 48ch;
+        font-size: 15px;
+      }
+
+      /* ========== Pain points ========== */
+      .pains {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .pain {
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: 7px 7px 0 var(--ink);
+        padding: 18px;
+        position: relative;
+      }
+
+      .pain .num {
+        position: absolute;
+        top: -16px;
+        left: -16px;
+        width: 40px;
+        height: 40px;
+        background: var(--red);
+        color: var(--paper);
+        border: 3px solid var(--ink);
+        display: grid;
+        place-items: center;
+        font-family: "Archivo Black", sans-serif;
+        transform: rotate(-6deg);
+      }
+
+      .pain h4 {
+        margin: 4px 0 8px;
+        font-size: 18px;
+      }
+
+      .pain p {
+        margin: 0;
+        font-size: 14px;
+      }
+
+      /* ========== Features ========== */
+      .features {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 16px;
+      }
+
+      .feat {
+        border: 3px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--ink);
+        background: var(--paper);
+        padding: 22px;
+        position: relative;
+      }
+
+      .feat .icon {
+        width: 54px;
+        height: 54px;
+        border: 3px solid var(--ink);
+        display: grid;
+        place-items: center;
+        margin-bottom: 14px;
+        box-shadow: 4px 4px 0 var(--ink);
+        transform: rotate(-4deg);
+        background: var(--yellow);
+      }
+
+      .feat .icon i {
+        font-size: 22px;
+      }
+
+      .feat h3 {
+        margin: 0 0 8px;
+        font-size: 22px;
+      }
+
+      .feat p {
+        margin: 0 0 10px;
+        font-size: 15px;
+      }
+
+      .feat ul {
+        margin: 0;
+        padding-left: 20px;
+        font-size: 14px;
+      }
+
+      .feat.f1 { grid-column: span 4; background: var(--mint); }
+      .feat.f2 { grid-column: span 4; background: var(--pink); }
+      .feat.f3 { grid-column: span 4; background: var(--blue); }
+      .feat.f4 { grid-column: span 4; background: var(--lime); }
+      .feat.f5 { grid-column: span 4; background: var(--orange); }
+      .feat.f6 { grid-column: span 4; background: var(--paper); }
+
+      .feat.f1 .icon { background: var(--yellow); }
+      .feat.f2 .icon { background: var(--lime); }
+      .feat.f3 .icon { background: var(--pink); }
+      .feat.f4 .icon { background: var(--blue); }
+      .feat.f5 .icon { background: var(--paper); }
+      .feat.f6 .icon { background: var(--red); color: var(--paper); }
+
+      /* ========== Stats ========== */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+
+      .stat {
+        background: var(--ink);
+        color: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: 7px 7px 0 var(--ink);
+        padding: 22px;
+      }
+
+      .stat .num {
+        font-family: "Archivo Black", sans-serif;
+        font-size: 44px;
+        line-height: 1;
+      }
+
+      .stat .num .unit {
+        font-size: 22px;
+        margin-left: 4px;
+      }
+
+      .stat .label {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #e9e9e9;
+      }
+
+      .stat.alt {
+        background: var(--yellow);
+        color: var(--ink);
+      }
+
+      .stat.alt .label {
+        color: var(--ink);
+      }
+
+      .stat.alt2 {
+        background: var(--red);
+        color: var(--paper);
+      }
+
+      .stat.alt2 .label {
+        color: #ffe7e2;
+      }
+
+      /* ========== Workflow ========== */
+      .workflow {
+        background: var(--paper);
+        border: 4px solid var(--ink);
+        box-shadow: 12px 12px 0 var(--ink);
+        padding: 28px;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+      }
+
+      .step {
+        border: 3px solid var(--ink);
+        padding: 16px 14px;
+        background: var(--paper);
+        position: relative;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+
+      .step:nth-child(1) { background: var(--yellow); }
+      .step:nth-child(2) { background: var(--mint); }
+      .step:nth-child(3) { background: var(--blue); }
+      .step:nth-child(4) { background: var(--pink); }
+      .step:nth-child(5) { background: var(--lime); }
+
+      .step .tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 2px 6px;
+        display: inline-block;
+      }
+
+      .step h4 {
+        margin: 10px 0 6px;
+        font-size: 17px;
+      }
+
+      .step p {
+        margin: 0;
+        font-size: 13px;
+      }
+
+      /* ========== Tech stack ========== */
+      .stack {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .layer {
+        border: 3px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--ink);
+        padding: 22px;
+        background: var(--paper);
+      }
+
+      .layer .layer-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .layer .chip {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 2px 8px;
+      }
+
+      .layer h3 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .layer ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      .layer ul li strong {
+        background: var(--yellow);
+        padding: 0 4px;
+        border: 2px solid var(--ink);
+      }
+
+      .tag-row {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .tech {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        background: var(--paper);
+        border: 2px solid var(--ink);
+        padding: 4px 8px;
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+
+      .layer.d { background: var(--mint); }
+      .layer.a { background: var(--blue); }
+      .layer.s { background: var(--pink); }
+
+      /* ========== Architecture flow ========== */
+      .arch {
+        margin-top: 18px;
+        background: var(--ink);
+        color: var(--paper);
+        border: 3px solid var(--ink);
+        box-shadow: 8px 8px 0 var(--ink);
+        padding: 22px;
+        overflow-x: auto;
+      }
+
+      .arch h3 {
+        margin: 0 0 16px;
+        font-family: "Archivo Black", sans-serif;
+        font-size: 20px;
+        color: var(--yellow);
+      }
+
+      .arch-flow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        align-items: center;
+        min-width: 720px;
+      }
+
+      .arch-box {
+        background: var(--paper);
+        color: var(--ink);
+        border: 3px solid var(--paper);
+        padding: 12px;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        box-shadow: 4px 4px 0 var(--yellow);
+      }
+
+      .arch-box strong {
+        display: block;
+        font-family: "Archivo Black", sans-serif;
+        margin-bottom: 4px;
+        font-size: 14px;
+      }
+
+      .arrow {
+        text-align: center;
+        font-family: "Archivo Black", sans-serif;
+        font-size: 24px;
+        color: var(--lime);
+      }
+
+      /* ========== Scenarios ========== */
+      .scenes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+
+      .scene {
+        border: 3px solid var(--ink);
+        box-shadow: 6px 6px 0 var(--ink);
+        background: var(--paper);
+        padding: 16px;
+        transition: transform 0.15s ease;
+      }
+
+      .scene:hover {
+        transform: translate(-2px, -4px) rotate(-1deg);
+      }
+
+      .scene i {
+        font-size: 22px;
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        background: var(--yellow);
+        border: 2px solid var(--ink);
+        margin-bottom: 10px;
+      }
+
+      .scene h4 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+
+      .scene p {
+        margin: 0;
+        font-size: 13px;
+      }
+
+      /* ========== Final CTA ========== */
+      .cta-final {
+        margin-top: 40px;
+        background: var(--red);
+        color: var(--paper);
+        border: 4px solid var(--ink);
+        box-shadow: 14px 14px 0 var(--ink);
+        padding: 32px;
+        display: grid;
+        grid-template-columns: 1.4fr 0.6fr;
+        gap: 22px;
+        align-items: center;
+      }
+
+      .cta-final h2 {
+        margin: 0 0 8px;
+        font-family: "ZCOOL KuaiLe", cursive;
+        font-size: clamp(28px, 4.5vw, 42px);
+        line-height: 1.1;
+      }
+
+      .cta-final p {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .cta-final .btn-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      footer {
+        margin-top: 36px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        flex-wrap: wrap;
+      }
+
+      /* ========== Responsive ========== */
+      @media (max-width: 1000px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .hero::before { display: none; }
+        .features .feat { grid-column: span 6; }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        .steps { grid-template-columns: repeat(2, 1fr); }
+        .stack { grid-template-columns: 1fr; }
+        .scenes { grid-template-columns: repeat(2, 1fr); }
+        .cta-final { grid-template-columns: 1fr; }
+        .pains { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 560px) {
+        .features .feat { grid-column: span 12; }
+        .steps { grid-template-columns: 1fr; }
+        .scenes { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- Nav -->
+      <nav class="topbar">
+        <div class="brand">
+          <span class="logo"><i class="fa-solid fa-chart-line"></i></span>
+          <span>SalesCast Agent</span>
+        </div>
+        <ul>
+          <li><a href="#features">核心能力</a></li>
+          <li><a href="#workflow">工作流程</a></li>
+          <li><a href="#stack">技术框架</a></li>
+          <li><a href="#scenes">适用场景</a></li>
+          <li><a href="#start" class="btn" style="padding:6px 12px;box-shadow:3px 3px 0 var(--ink);">免费试用</a></li>
+        </ul>
+      </nav>
+
+      <!-- Hero -->
+      <span class="sticker"><i class="fa-solid fa-bolt"></i> AI Agent · 电商销量与补货专用</span>
+
+      <section class="hero">
+        <div>
+          <h1>
+            品牌电商<br />
+            <span class="hl">销售预测</span> Agent
+          </h1>
+          <p class="hero-lead">
+            面向电商运营、供应链与采购团队的智能体：融合
+            <strong>时序预测</strong>、<strong>因果推断</strong>
+            与大模型推理，自动产出可执行的
+            <strong>销量预测</strong> 与
+            <strong>采购计划</strong>，让库存不再靠直觉，让补货不再靠经验。
+          </p>
+          <div class="hero-ctas">
+            <a href="#start" class="btn"><i class="fa-solid fa-rocket"></i> 立即免费试用</a>
+            <a href="#features" class="btn secondary"><i class="fa-solid fa-book-open"></i> 查看能力地图</a>
+            <a href="#stack" class="btn dark"><i class="fa-solid fa-cubes-stacked"></i> 技术架构</a>
+          </div>
+        </div>
+
+        <aside class="scoreboard">
+          <h2><i class="fa-solid fa-gauge-high"></i> 实时看板</h2>
+          <div class="score-row"><span>预测周期</span><span>7 / 14 / 30 / 90 天</span></div>
+          <div class="score-row"><span>预测粒度</span><span>SKU · 店铺 · 区域</span></div>
+          <div class="score-row"><span>MAPE 误差</span><span>&lt; 12%</span></div>
+          <div class="score-row"><span>缺货率下降</span><span>-38%</span></div>
+          <div class="score-row"><span>库存周转提升</span><span>+22%</span></div>
+          <div class="score-row"><span>接入时间</span><span>≤ 1 周</span></div>
+        </aside>
+      </section>
+
+      <!-- Pain points -->
+      <section class="section" id="pain">
+        <div class="section-head">
+          <h2>你是否也被这些<span class="mark">库存难题</span>折磨？</h2>
+          <p>大多数电商团队都在靠 Excel 和经验拍脑袋，结果要么断货错失爆款，要么积压卡死现金流。</p>
+        </div>
+        <div class="pains">
+          <div class="pain">
+            <div class="num">01</div>
+            <h4>大促备货总是踩坑</h4>
+            <p>预估全靠历史同期 × 系数，双十一、618 总是一边爆仓、一边空货。</p>
+          </div>
+          <div class="pain">
+            <div class="num">02</div>
+            <h4>SKU 太多照顾不过来</h4>
+            <p>几千上万 SKU，运营只能盯头部，长尾商品预测全靠“蒙”。</p>
+          </div>
+          <div class="pain">
+            <div class="num">03</div>
+            <h4>采购与销售严重脱节</h4>
+            <p>销售预测一套 Excel、采购计划另一套表格，数据割裂、响应滞后。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="section" id="features">
+        <div class="section-head">
+          <h2>六大<span class="mark">核心能力</span></h2>
+          <p>从数据接入到采购下单，Agent 全链路覆盖预测 → 计划 → 风险 → 协同。</p>
+        </div>
+
+        <div class="features">
+          <article class="feat f1">
+            <div class="icon"><i class="fa-solid fa-chart-column"></i></div>
+            <h3>多粒度销量预测</h3>
+            <p>7/14/30/90 天滚动预测，精确到 SKU 与店铺。</p>
+            <ul>
+              <li>趋势、季节性、节假日自动识别</li>
+              <li>新品冷启动预测（类比商品 + 少样本学习）</li>
+              <li>预测区间 + 置信度输出</li>
+            </ul>
+          </article>
+
+          <article class="feat f2">
+            <div class="icon"><i class="fa-solid fa-truck-ramp-box"></i></div>
+            <h3>智能采购计划</h3>
+            <p>自动生成「补多少、何时到、发哪里」的采购建议。</p>
+            <ul>
+              <li>结合在库、在途、安全库存动态计算</li>
+              <li>考虑供应商起订量、交期、MOQ</li>
+              <li>一键导出采购单 / 对接 ERP</li>
+            </ul>
+          </article>
+
+          <article class="feat f3">
+            <div class="icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3>风险预警雷达</h3>
+            <p>每日扫描全量 SKU，自动标记高风险商品。</p>
+            <ul>
+              <li>断货风险 / 滞销风险 / 异常销量</li>
+              <li>异常原因归因（价格、活动、流量）</li>
+              <li>企业微信 / 钉钉 / 邮件实时推送</li>
+            </ul>
+          </article>
+
+          <article class="feat f4">
+            <div class="icon"><i class="fa-solid fa-bullhorn"></i></div>
+            <h3>促销与活动建模</h3>
+            <p>把大促、直播、满减、优惠券变成可量化的因子。</p>
+            <ul>
+              <li>历史活动效果自动学习</li>
+              <li>What-if 模拟：调价 / 改券 / 换坑位</li>
+              <li>输出活动期独立预测曲线</li>
+            </ul>
+          </article>
+
+          <article class="feat f5">
+            <div class="icon"><i class="fa-solid fa-comments"></i></div>
+            <h3>对话式决策助手</h3>
+            <p>用自然语言向 Agent 提问，秒级得到结论。</p>
+            <ul>
+              <li>“下周华东仓 A 品类要备多少？”</li>
+              <li>自动调用数据、图表、报告</li>
+              <li>中英文双语 & 多业务角色 Prompt</li>
+            </ul>
+          </article>
+
+          <article class="feat f6">
+            <div class="icon"><i class="fa-solid fa-diagram-project"></i></div>
+            <h3>全链路数据协同</h3>
+            <p>预测不是孤岛，打通从订单到采购的全链路。</p>
+            <ul>
+              <li>对接淘宝 / 京东 / 抖音 / 拼多多 / 独立站</li>
+              <li>打通 ERP、WMS、OMS、BI</li>
+              <li>开放 API / Webhook / Python SDK</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <section class="section">
+        <div class="section-head">
+          <h2>用<span class="mark">真实数据</span>说话</h2>
+          <p>在服饰、美妆、3C、食品等行业品牌客户中沉淀的真实收益指标。</p>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="num">38<span class="unit">%↓</span></div>
+            <div class="label">平均缺货率下降</div>
+          </div>
+          <div class="stat alt">
+            <div class="num">22<span class="unit">%↑</span></div>
+            <div class="label">库存周转率提升</div>
+          </div>
+          <div class="stat alt2">
+            <div class="num">12<span class="unit">%</span></div>
+            <div class="label">预测 MAPE 误差</div>
+          </div>
+          <div class="stat">
+            <div class="num">6<span class="unit">h→5min</span></div>
+            <div class="label">采购计划产出时间</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workflow -->
+      <section class="section" id="workflow">
+        <div class="section-head">
+          <h2>Agent 如何<span class="mark">工作</span>？</h2>
+          <p>一条完整的「数据 → 预测 → 计划 → 执行 → 复盘」闭环。</p>
+        </div>
+
+        <div class="workflow">
+          <div class="steps">
+            <div class="step">
+              <span class="tag">STEP 01</span>
+              <h4>数据接入</h4>
+              <p>自动拉取订单、库存、流量、活动、商品主数据，完成清洗与对齐。</p>
+            </div>
+            <div class="step">
+              <span class="tag">STEP 02</span>
+              <h4>特征构建</h4>
+              <p>生成时序、促销、季节、价格弹性等数百维特征，并识别异常值。</p>
+            </div>
+            <div class="step">
+              <span class="tag">STEP 03</span>
+              <h4>多模型预测</h4>
+              <p>统计模型 + 深度学习 + 大模型推理融合，输出多周期预测与置信区间。</p>
+            </div>
+            <div class="step">
+              <span class="tag">STEP 04</span>
+              <h4>采购计划</h4>
+              <p>结合库存策略、供应商约束，自动生成可执行采购单与分仓方案。</p>
+            </div>
+            <div class="step">
+              <span class="tag">STEP 05</span>
+              <h4>持续学习</h4>
+              <p>每日回测 + 误差归因，模型与策略自动迭代，越用越准。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tech stack -->
+      <section class="section" id="stack">
+        <div class="section-head">
+          <h2>技术<span class="mark">框架</span>一览</h2>
+          <p>三层架构：数据底座、算法内核、Agent 服务，工程落地 Ready。</p>
+        </div>
+
+        <div class="stack">
+          <div class="layer d">
+            <div class="layer-head">
+              <span class="chip">01 DATA</span>
+              <h3>数据底座</h3>
+            </div>
+            <ul>
+              <li><strong>数据源</strong>：天猫 / 京东 / 抖音 / 拼多多 / 独立站 / ERP</li>
+              <li><strong>数据湖仓</strong>：ClickHouse / StarRocks / Iceberg</li>
+              <li><strong>ETL 编排</strong>：Airflow / DolphinScheduler</li>
+              <li><strong>实时流</strong>：Kafka + Flink 实时销量监控</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tech">ClickHouse</span>
+              <span class="tech">Kafka</span>
+              <span class="tech">Flink</span>
+              <span class="tech">Airflow</span>
+              <span class="tech">dbt</span>
+            </div>
+          </div>
+
+          <div class="layer a">
+            <div class="layer-head">
+              <span class="chip">02 MODEL</span>
+              <h3>算法内核</h3>
+            </div>
+            <ul>
+              <li><strong>统计模型</strong>：Prophet / ARIMA / ETS，做基线与可解释性</li>
+              <li><strong>机器学习</strong>：LightGBM / XGBoost，多特征回归</li>
+              <li><strong>深度学习</strong>：TFT / N-BEATS / PatchTST 处理长序列</li>
+              <li><strong>因果推断</strong>：CausalImpact 评估活动净效应</li>
+              <li><strong>LLM 推理</strong>：GPT / Qwen / DeepSeek 做归因与决策解释</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tech">PyTorch</span>
+              <span class="tech">LightGBM</span>
+              <span class="tech">Prophet</span>
+              <span class="tech">TFT</span>
+              <span class="tech">LLM</span>
+            </div>
+          </div>
+
+          <div class="layer s">
+            <div class="layer-head">
+              <span class="chip">03 AGENT</span>
+              <h3>Agent 服务层</h3>
+            </div>
+            <ul>
+              <li><strong>Agent 框架</strong>：LangGraph / AG-UI 多步推理与工具调用</li>
+              <li><strong>工具集</strong>：SQL 查询、图表生成、采购单生成、推送</li>
+              <li><strong>服务部署</strong>：FastAPI + Docker + K8s 弹性伸缩</li>
+              <li><strong>前端交互</strong>：Web 控制台 + 企业微信 / 钉钉 Bot</li>
+              <li><strong>权限与审计</strong>：RBAC + 全链路操作留痕</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tech">LangGraph</span>
+              <span class="tech">FastAPI</span>
+              <span class="tech">React</span>
+              <span class="tech">Docker</span>
+              <span class="tech">K8s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Architecture flow -->
+        <div class="arch">
+          <h3><i class="fa-solid fa-sitemap"></i> 端到端架构流</h3>
+          <div class="arch-flow">
+            <div class="arch-box">
+              <strong>Data Sources</strong>
+              电商平台 / ERP / WMS
+            </div>
+            <div class="arrow">→</div>
+            <div class="arch-box">
+              <strong>Feature Store</strong>
+              特征工程 · 离线 + 实时
+            </div>
+            <div class="arrow">→</div>
+            <div class="arch-box">
+              <strong>Forecast Core</strong>
+              时序 + ML + LLM
+            </div>
+          </div>
+          <div class="arch-flow" style="margin-top:10px;">
+            <div class="arch-box">
+              <strong>Planning Engine</strong>
+              库存 / 供应链 / 采购约束
+            </div>
+            <div class="arrow">→</div>
+            <div class="arch-box">
+              <strong>Agent Runtime</strong>
+              工具调用 · 对话 · 决策
+            </div>
+            <div class="arrow">→</div>
+            <div class="arch-box">
+              <strong>Experience</strong>
+              Web / IM Bot / Open API
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scenarios -->
+      <section class="section" id="scenes">
+        <div class="section-head">
+          <h2>典型<span class="mark">适用场景</span></h2>
+          <p>服饰、美妆、3C 数码、食品饮料、母婴、家居、宠物等品牌电商均已落地。</p>
+        </div>
+
+        <div class="scenes">
+          <div class="scene">
+            <i class="fa-solid fa-shirt"></i>
+            <h4>服饰快时尚</h4>
+            <p>上新频繁、长尾多，Agent 自动做新品冷启动与断码补货。</p>
+          </div>
+          <div class="scene">
+            <i class="fa-solid fa-bottle-droplet"></i>
+            <h4>美妆个护</h4>
+            <p>大促依赖强、活动密集，自动建模促销与赠品影响。</p>
+          </div>
+          <div class="scene">
+            <i class="fa-solid fa-mobile-screen"></i>
+            <h4>3C 数码</h4>
+            <p>价格弹性高，Agent 给出分仓补货 + 价格联动建议。</p>
+          </div>
+          <div class="scene">
+            <i class="fa-solid fa-utensils"></i>
+            <h4>食品饮料</h4>
+            <p>保质期敏感，减少临期损耗、提高库存新鲜度。</p>
+          </div>
+          <div class="scene">
+            <i class="fa-solid fa-baby"></i>
+            <h4>母婴用品</h4>
+            <p>区域偏好差异大，Agent 按区域自动做差异化备货。</p>
+          </div>
+          <div class="scene">
+            <i class="fa-solid fa-couch"></i>
+            <h4>家居家电</h4>
+            <p>客单高、SKU 组合复杂，支持套装与主配件联合预测。</p>
+          </div>
+          <div class="scene">
+            <i class="fa-solid fa-paw"></i>
+            <h4>宠物食品</h4>
+            <p>订阅制复购强，自动预测订阅续订与复购节奏。</p>
+          </div>
+          <div class="scene">
+            <i class="fa-solid fa-store"></i>
+            <h4>品牌多店铺</h4>
+            <p>多平台 / 多店铺 / 多仓 / 多区域统一预测与调拨。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section class="cta-final" id="start">
+        <div>
+          <h2>别再让「拍脑袋采购」<br />吃掉你的利润</h2>
+          <p>
+            我们提供免费试点：接入你的一条产品线，一周内给出可对比的预测与采购建议，效果不满意不收费。
+          </p>
+        </div>
+        <div class="btn-box">
+          <a href="#" class="btn"><i class="fa-solid fa-rocket"></i> 申请免费试点</a>
+          <a href="#" class="btn secondary"><i class="fa-solid fa-file-lines"></i> 下载产品白皮书</a>
+          <a href="#" class="btn dark"><i class="fa-solid fa-headset"></i> 预约方案顾问</a>
+        </div>
+      </section>
+
+      <footer>
+        <span>© SalesCast Agent · 让电商补货更聪明一点</span>
+        <span>Neobrutalism Edition · v1.0</span>
+      </footer>
+    </div>
+  </body>
+</html>
